@@ -1,0 +1,14 @@
+{
+  "name": "asha-saathi-workspace",
+  "private": true,
+  "scripts": {
+    "android": "npm --prefix mobile run android",
+    "apk": "npm --prefix mobile run build:apk",
+    "start": "npm --prefix mobile start",
+    "typecheck": "npm --prefix mobile run typecheck",
+    "test": "npm --prefix mobile test",
+    "web": "npm --prefix web run dev",
+    "web:build": "npm --prefix web run build",
+    "check": "bash scripts/check.sh"
+  }
+}

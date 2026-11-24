@@ -1,0 +1,81 @@
+# Render Blueprint: API web service + programme web console.
+# Values marked `sync: false` are prompted once in the Render Dashboard; never commit secrets here.
+# After creation, add the Firebase service-account JSON under the API's
+# Environment > Secret Files as `firebase-service-account.json`.
+services:
+  - type: web
+    name: asha-saathi-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: uv sync --locked --no-dev
+    # Applies additive migrations, then serves over Render's HTTPS proxy.
+    startCommand: uv run --no-sync python -m asha.cli init-db && exec uv run --no-sync uvicorn asha.main:app --host 0.0.0.0 --port $PORT --proxy-headers --no-access-log
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.7
+      - key: DATABASE_URL
+        sync: false
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: GOOGLE_APPLICATION_CREDENTIALS
+        value: /etc/secrets/firebase-service-account.json
+      - key: AI_PROVIDER
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4.1-mini
+      - key: ALLOW_EXTERNAL_AI
+        sync: false
+      - key: AI_REQUESTS_PER_MINUTE
+        value: "10"
+      - key: WISPR_API_KEY
+        sync: false
+      - key: ALLOW_EXTERNAL_SPEECH
+        value: "false"
+      - key: CORS_ORIGINS
+        sync: false
+      - key: ALLOW_HTTP
+        value: "false"
+      - key: MEDIA_TEMP_DIR
+        value: .runtime/audio
+      - key: WORKER_POLL_SECONDS
+        value: "30"
+
+  - type: web
+    name: asha-saathi-console
+    runtime: static
+    rootDir: web
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+    envVars:
+      - key: NODE_VERSION
+        value: 22.23.4
+      - key: VITE_API_URL
+        sync: false
+      - key: VITE_ALLOW_HTTP
+        value: "false"
+      - key: VITE_FIREBASE_API_KEY
+        sync: false
+      - key: VITE_FIREBASE_AUTH_DOMAIN
+        sync: false
+      - key: VITE_FIREBASE_PROJECT_ID
+        sync: false
+      - key: VITE_FIREBASE_APP_ID
+        sync: false

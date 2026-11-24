@@ -1,0 +1,51 @@
+# Secrets and local configuration — never commit
+.env
+.env.*
+!.env.example
+*-service-account.json
+google-services.json
+GoogleService-Info.plist
+*.pem
+*.key
+*.p8
+*.p12
+*.keystore
+*.jks
+*.mobileprovision
+credentials.json
+
+# Dependencies and caches
+node_modules/
+.venv/
+.cache/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+coverage/
+*.tsbuildinfo
+
+# Build output and generated native projects
+dist/
+.expo/
+android/
+ios/
+*.apk
+*.aab
+*.ipa
+
+# Local data and runtime files
+.data/
+.runtime/
+*.db
+*.sqlite3
+
+# Logs and OS/editor files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
