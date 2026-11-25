@@ -222,6 +222,7 @@ The supplied HBNC draft requires reviewer verification of day conventions, home-
 - Only the worker's most recently fetched beneficiary directory and schedule are cached. Cache access expires after 24 hours. Visit histories/reports, new beneficiary creation, and AI interpretation require the server.
 - Caches, queued changes, and voice-note drafts use encrypted, device-bound SecureStore chunks. A completed write publishes its manifest last. Large data sets will need a reviewed encrypted database rather than this compact prototype storage.
 - Sync runs while the app is active/on reconnect, not as a guaranteed background job when Android kills the app. Pending/conflicting changes remain visible.
+- Completing a task without changing its date preserves its rescheduling reason unless a new reason is supplied. Changing the date or resolving a task still requires an explanation.
 - Account revocation is enforced online. An offline device cannot learn a new revocation until reconnecting; cache expiry limits offline access. Production needs an approved offline-access/device policy.
 - Signing out clears cached schedules, but preserves account-specific encrypted unsynced changes and voice notes. Do not clear app storage/uninstall while changes are pending. PDF exports are temporarily cached for sharing and removed afterward; recipient copies cannot be recalled.
 - The app obscures its workspace while inactive; this is not a guarantee against screenshots, compromised devices, or OS task-switcher capture.

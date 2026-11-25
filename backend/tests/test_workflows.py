@@ -1,6 +1,7 @@
 from datetime import timedelta
 from uuid import uuid4
 
+import pytest
 from sqlalchemy import func, select
 
 from asha.db import Audit, Proposal, Task, Visit
@@ -138,6 +139,60 @@ def test_conflict_rescheduling_and_duplicate_tasks(context):
     assert result.json()["original_due_date"] == str(today())
     assert result.json()["due_date"] == tomorrow
     assert client.patch(f"/tasks/{task['id']}", json=update).status_code == 409
+
+
+@pytest.mark.parametrize("completion_reason", [None, "", "   ", "Completed as agreed"])
+def test_task_completion_preserves_rescheduling_reason(context, completion_reason):
+    client, _, factory = context
+    original_date = str(today())
+    new_date = str(today() + timedelta(days=1))
+    task = client.post(
+        "/tasks",
+        json={
+            "idempotency_key": str(uuid4()),
+            "beneficiary_id": "a1",
+            "title": "Fictional household follow-up",
+            "due_date": original_date,
+        },
+    ).json()
+    url = f"/tasks/{task['id']}"
+    reason = "Household requested a different date"
+    rescheduled = client.patch(
+        url,
+        json={"version": 1, "due_date": new_date, "status": "pending", "reason": reason},
+    )
+    assert rescheduled.status_code == 200
+    assert (
+        client.patch(
+            url,
+            json={
+                "version": 2,
+                "due_date": str(today() + timedelta(days=2)),
+                "status": "completed",
+                "reason": "",
+            },
+        ).status_code
+        == 422
+    )
+    completion = {"version": 2, "due_date": new_date, "status": "completed"}
+    if completion_reason is not None:
+        completion["reason"] = completion_reason
+    response = client.patch(url, json=completion)
+    assert response.status_code == 200
+    expected_reason = (
+        "Completed as agreed" if completion_reason == "Completed as agreed" else reason
+    )
+    assert response.json()["status"] == "completed"
+    assert response.json()["original_due_date"] == original_date
+    assert response.json()["reason"] == expected_reason
+    with factory() as db:
+        assert db.get(Task, task["id"]).reason == expected_reason
+        completed_audit = next(
+            row
+            for row in db.scalars(select(Audit).where(Audit.action == "task_updated"))
+            if row.detail["change"]["status"] == "completed"
+        )
+        assert completed_audit.detail["change"]["reason"] == expected_reason
 
 
 def test_proposals_are_scoped_and_expire(context):

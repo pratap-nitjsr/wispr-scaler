@@ -258,6 +258,8 @@ def update_task(
         raise HTTPException(422, "A reason is required to reschedule")
     if body.status == "resolved" and len(body.reason.strip()) < 3:
         raise HTTPException(422, "A reason is required to resolve without a completed visit")
+    if body.status == "completed" and row.due_date == body.due_date and not body.reason.strip():
+        body = body.model_copy(update={"reason": row.reason})
     result = db.execute(
         update(Task)
         .where(
